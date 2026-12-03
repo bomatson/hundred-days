@@ -1,0 +1,1 @@
+silt. 105 bpm, e. a piano going around in 3+3+3+3+4, drums straight through it, a double bass, a sine an octave under. the high piano was 23 cents sharp for about an hour. piano samples: salamander grand by alexander holm (cc by 3.0).
