@@ -1,0 +1,1 @@
+volt. 164 bpm, e phrygian. a kick and a snare in a small room, a clean bass, a sine sub that waits for the chorus. the riff is a chant from a keys take. it ends at half speed. it was someone else's song for about an hour.
