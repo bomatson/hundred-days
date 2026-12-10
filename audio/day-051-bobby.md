@@ -1,0 +1,1 @@
+updraft. 128 bpm, c major. the pad holds four notes and never moves. the sub does the walking. two kicks at once, one clap a bar, a glockenspiel. the hooks came out of fifty-eight takes on the keys. a choir was here for about ten minutes.
