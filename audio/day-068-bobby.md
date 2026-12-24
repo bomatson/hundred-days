@@ -1,0 +1,1 @@
+room. 130 bpm, e dorian. the drum part started as hands in a room. you hear them first. a piano says one line three times, then waits. an upright bass walks around it. piano samples: salamander grand by alexander holm (cc by 3.0).
