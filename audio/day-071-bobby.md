@@ -1,0 +1,1 @@
+curfew. 127 bpm, e major. a guitar strums alone for four bars. one synth voice sings the hook. two more come in, one bar at a time. the last chorus has all of them, and a fourth that stays on one note.
