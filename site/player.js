@@ -128,6 +128,16 @@
     };
   }
 
+  // the tracks that have a bookmark, in library order. keys: the list from the bookmark store.
+  // A key with no track (a post that is held or gone) is ignored.
+  function bookmarked(list, keys) {
+    const set = new Set(keys);
+    return list.filter((t) => set.has(t.key));
+  }
+
+  // where a file is in the set that the shuffle plays, or -1
+  const pickInPool = (list, file) => list.findIndex((t) => t.file === file);
+
   // ---- playback ----
   //
   // One <audio> element plays everything on the page. A phone lets a page start audio
@@ -138,7 +148,8 @@
   let ctx = null;       // one AudioContext for the fallback decoder
   let audio = null;     // the one <audio>, made on the first play
   let now = null;       // the loaded track
-  let queue = null;     // the shuffle order while Shuffle all is on, else null
+  let queue = null;     // the shuffle order while a shuffle is on, else null
+  let pool = null;      // the tracks that shuffle plays: the library, or the bookmarked tracks
   let bar = null;       // the shuffle bar at the bottom of the page, made on the first shuffle
   let failures = 0;     // tracks in a row that did not load
   let seekTo = null;    // 0..1, where to start once the loaded track knows its length
@@ -225,7 +236,7 @@
   function failed() {
     if (!now) return;
     failures++;
-    if (queue && failures < 3 && library.length > 1) { step(1); return; }   // skip one bad file, not a dead connection
+    if (queue && failures < 3 && pool.length > 1) { step(1); return; }   // skip one bad file, not a dead connection
     setPlaying(false);
     if (queue && bar) bar.warn("Could not load the audio. Press play to try again.");
   }
@@ -247,7 +258,10 @@
       return;
     }
     const i = library.findIndex((t) => t.file === file);
-    if (queue && i >= 0) queue.jump(i);
+    // in a shuffle: a track of the set plays now and the order goes on after it;
+    // a track outside the set plays now and the order stays as it is
+    const j = queue ? pickInPool(pool, file) : -1;
+    if (j >= 0) queue.jump(j);
     failures = 0;
     start(i >= 0 ? library[i] : { file, title: "", sub: "" }, at);
   }
@@ -257,23 +271,28 @@
     if (!queue) return;
     const a = engine();
     if (dir < 0 && a.currentTime > 3 && !a.error) { a.currentTime = 0; if (a.paused) go(a); return; }   // Previous goes to the start of the track first
-    start(library[dir < 0 ? queue.prev() : queue.next()]);
+    // after a track from outside the set, Previous goes back to the track of the order
+    if (dir < 0 && now && pool[queue.current()].file !== now.file) { start(pool[queue.current()]); return; }
+    start(pool[dir < 0 ? queue.prev() : queue.next()]);
   }
 
-  // Shuffle all: play every track in random order, with no end, until the listener stops it.
-  function shuffle() {
-    if (!library.length) return;
-    const playing = now ? library.findIndex((t) => t.file === now.file) : -1;
-    queue = makeQueue(library.length, Math.random, playing);
+  // Shuffle: play every track in random order, with no end, until the listener stops it.
+  // list: the tracks to play (Shuffle bookmarks). Without one: the whole library (Shuffle all).
+  function shuffle(list) {
+    const set = Array.isArray(list) ? list : library;
+    if (!set.length) return;
+    pool = set;
+    queue = makeQueue(pool.length, Math.random, now ? pickInPool(pool, now.file) : -1);
     failures = 0;
     if (!bar) bar = makeBar();
-    bar.open(true);
+    bar.open(true, set === library ? "Shuffle all" : "Shuffle bookmarks");
     mediaKeys(true);
-    start(library[queue.current()]);
+    start(pool[queue.current()]);
   }
 
   function stopShuffle() {
     queue = null;
+    pool = null;
     if (audio) audio.pause();
     if (bar) bar.open(false);
     mediaKeys(false);
@@ -334,7 +353,11 @@
     q(".np-close").addEventListener("click", stopShuffle);
     play.addEventListener("click", toggle);
     return {
-      open(on) { el.hidden = !on; document.body.classList.toggle("has-np", on); },
+      open(on, label) {
+        el.hidden = !on;
+        if (label) el.setAttribute("aria-label", label);
+        document.body.classList.toggle("has-np", on);
+      },
       show(track) {
         el.style.setProperty("--c", track.color || "var(--ink)");
         title.textContent = track.title;
@@ -486,6 +509,6 @@
 
   window.HD = {
     ROOT, esc, fmt, load, colors, dayDate, dayUrl, topLine, renderPost, renderEmpty, renderDay, mountPlayers, shareButton, bmLabel,
-    tracks, shuffled, makeQueue, shuffle, stopShuffle,
+    tracks, shuffled, makeQueue, shuffle, stopShuffle, bookmarked, pickInPool,
   };
 })();

@@ -113,3 +113,23 @@ test("renderDay: a post that is in the store renders with its bookmark on", () =
   assert.match(html, /aria-pressed="false" aria-label="Bookmark Bobby, day 3"/);
   assert.match(html, /aria-pressed="true" aria-label="Remove bookmark, Jason, day 3"/);
 });
+
+test("bookmarked: only tracks on the site now, in library order; other keys are ignored", () => {
+  const lib = [{ key: "1-bobby", file: "a" }, { key: "1-jason", file: "b" }, { key: "2-bobby", file: "c" }];
+  assert.deepStrictEqual(HD.bookmarked(lib, ["2-bobby", "99-drew", "1-bobby"]).map((t) => t.file), ["a", "c"]);
+  assert.deepStrictEqual(HD.bookmarked(lib, []), []);
+});
+
+test("makeQueue: one track plays again and again", () => {
+  const q = HD.makeQueue(1, seeded(1));
+  assert.strictEqual(q.current(), 0);
+  assert.strictEqual(q.next(), 0);
+  assert.strictEqual(q.next(), 0);
+  assert.strictEqual(q.prev(), 0);
+});
+
+test("pickInPool: a post outside the set is -1, so the shuffle order stays as it is", () => {
+  const pool = [{ file: "a" }, { file: "c" }];
+  assert.strictEqual(HD.pickInPool(pool, "c"), 1);
+  assert.strictEqual(HD.pickInPool(pool, "b"), -1);
+});
