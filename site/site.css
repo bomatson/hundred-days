@@ -134,6 +134,15 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
 .post .meta .dl { color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; }
 .post .meta .dl svg { width: 14px; height: 14px; fill: currentColor; }
 .post .meta .dl:hover { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.post .meta .bm {
+  position: relative; flex: none; width: 20px; height: 20px; border: 0; padding: 0; border-radius: 5px; background: transparent;
+  color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.post .meta .bm svg, .np-bm svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.post .meta .bm:hover { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.post .meta .bm[aria-pressed="true"], .np-bm[aria-pressed="true"] { color: var(--c); }
+.post .meta .bm[aria-pressed="true"] svg, .np-bm[aria-pressed="true"] svg { fill: currentColor; }
+@media (pointer: coarse) { .post .meta .bm::after { content: ""; position: absolute; inset: -6px -6px -4px; } }   /* a 32 px tap area, same layout */
 .wave { position: relative; height: 44px; cursor: pointer; border-radius: 4px; overflow: hidden; }
 .wave canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .wave .prog { clip-path: inset(0 100% 0 0); pointer-events: none; }
@@ -186,6 +195,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
 .np-play .ic-pause, .np.playing .np-play .ic-play { display: none; }
 .np.playing .np-play .ic-pause { display: block; }
 .np-close { color: var(--ink-2); }
+.np-bm svg { width: 16px; height: 16px; }
 .np-what { flex: 1; min-width: 0; margin-left: 8px; }
 .np-title, .np-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-title { font-weight: 600; font-size: 14px; }
