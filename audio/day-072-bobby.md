@@ -1,0 +1,1 @@
+ember. 109 bpm, e. the loops came with the drum pad. i started them with sticks and played a little on top. a kick on every beat for eight bars, then one kick a bar. john liked the slow part, so it gets eight bars.
