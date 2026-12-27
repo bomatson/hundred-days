@@ -377,6 +377,24 @@
 
   // ---- post rows ----
 
+  // Take the post rows of a container out of the playback code, before the page removes them.
+  function unmount(container) {
+    container.querySelectorAll(".post[data-src]").forEach((el) => {
+      const row = rows.get(el.dataset.src);
+      if (row && row.el === el) rows.delete(el.dataset.src);
+      const i = players.findIndex((p) => p.el === el);
+      if (i >= 0) players.splice(i, 1)[0].stop();
+    });
+  }
+
+  // New rows are on the page: show the state of the loaded track on its row.
+  function repaint() {
+    if (!now || !audio) return;
+    const row = rows.get(now.file);
+    if (row) row.el.classList.toggle("playing", !audio.paused && !audio.ended);
+    paint();
+  }
+
   function mountPlayers(container) {
     watchMarks();
     const made = [];
@@ -477,7 +495,7 @@
       }
     }, { rootMargin: "200px" });
     io.observe(el);
-    return { redraw: () => drawn && draw() };
+    return { el, redraw: () => drawn && draw(), stop: () => io.disconnect() };
   }
 
   let rt;
@@ -508,7 +526,7 @@
   }
 
   window.HD = {
-    ROOT, esc, fmt, load, colors, dayDate, dayUrl, topLine, renderPost, renderEmpty, renderDay, mountPlayers, shareButton, bmLabel,
+    ROOT, esc, fmt, load, colors, dayDate, dayUrl, topLine, renderPost, renderEmpty, renderDay, mountPlayers, unmount, repaint, shareButton, bmLabel,
     tracks, shuffled, makeQueue, shuffle, stopShuffle, bookmarked, pickInPool,
   };
 })();

@@ -71,7 +71,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
   font-weight: 800; font-variation-settings: "opsz" 96; max-width: 11ch;
 }
 .seq h1 small, .detail h1 small { display: block; font-size: 0.38em; font-weight: 500; letter-spacing: -0.01em; color: var(--ink-2); margin-top: 14px; max-width: 32ch; line-height: 1.2; }
-.seq .listen { margin: 0 0 28px; min-height: 48px; }
+.seq .listen { margin: 0 0 28px; min-height: 48px; display: flex; flex-wrap: wrap; gap: 12px; }
+.btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.btn[aria-pressed="true"] svg { fill: currentColor; }
+.btn .count { color: var(--ink-2); font-weight: 500; }
 .lane { display: grid; grid-template-columns: 112px 1fr; gap: 16px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--rule); }
 .lane:last-of-type { border-bottom: 1px solid var(--rule); }
 .lane .who { display: flex; flex-direction: column; gap: 2px; }

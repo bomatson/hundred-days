@@ -39,7 +39,11 @@
     <div class="listen">
       <button class="btn big" id="shuffle" type="button" hidden>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h2.4a3.5 3.5 0 0 1 2.9 1.5l2.4 4a3.5 3.5 0 0 0 2.9 1.5h2.4M1.5 11.5h2.4a3.5 3.5 0 0 0 2.5-1M9.6 5.5a3.5 3.5 0 0 1 2.5-1h2.4M12.5 2.5l2 2-2 2M12.5 9.5l2 2-2 2"/></svg>
-        Shuffle all
+        <span>Shuffle all</span>
+      </button>
+      <button class="btn ghost big" id="bookmarks" type="button" aria-pressed="false" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg>
+        Bookmarks <span class="count" hidden></span>
       </button>
     </div>
     <div id="lanes"></div>
@@ -112,40 +116,81 @@
   axis.innerHTML = `<div></div><div class="axis"><span>1</span><span>25</span><span>50</span><span>75</span><span>100</span></div>`;
   lanes.appendChild(axis);
 
-  // feed: newest day first, each day links to its own page
-  const feed = document.getElementById("feed");
-  const byDay = new Map();
-  for (const post of data.posts) {
-    if (!byDay.has(post.day)) byDay.set(post.day, []);
-    byDay.get(post.day).push(post);
-  }
-  document.getElementById("feed-title").textContent = byDay.size ? `${data.posts.length} posts` : "Posts";
+  // bookmarks: the posts this listener marked, kept on this device (bookmarks.js)
+  const store = window.Bookmarks.store();
+  const library = HD.tracks(data);
+  const marked = () => HD.bookmarked(library, store.list());   // only posts that are on the site now
 
-  // Shuffle all: every post in random order, one after the other, with no end
+  // feed: newest day first, each day links to its own page.
+  // only: the Bookmarks view, which shows the bookmarked posts and no "did not post" rows.
+  const feed = document.getElementById("feed");
+  const feedTitle = document.getElementById("feed-title");
+  function renderFeed(only) {
+    HD.unmount(feed);
+    feed.innerHTML = "";
+    const keys = new Set(marked().map((t) => t.key));
+    const posts = only ? data.posts.filter((post) => keys.has(window.Bookmarks.key(post.day, post.who))) : data.posts;
+    const byDay = new Map();
+    for (const post of posts) {
+      if (!byDay.has(post.day)) byDay.set(post.day, []);
+      byDay.get(post.day).push(post);
+    }
+    if (only) feedTitle.textContent = posts.length ? `${posts.length} bookmark${posts.length === 1 ? "" : "s"}` : "Bookmarks";
+    else feedTitle.textContent = byDay.size ? `${data.posts.length} posts` : "Posts";
+    if (!byDay.size) {
+      feed.innerHTML = only
+        ? `<div class="empty-state"><b>No bookmarks yet.</b> Tap the bookmark on a post to keep it here.</div>`
+        : todayDay < 1
+          ? `<div class="empty-state"><b>Nothing here yet.</b> The first posts land on ${dayDate(1, { weekday: "long", month: "long", day: "numeric" })}.</div>`
+          : `<div class="empty-state"><b>Nothing posted yet.</b> Day ${todayDay} is open.</div>`;
+    }
+    for (const day of [...byDay.keys()].sort((a, b) => b - a)) {
+      const dayPosts = byDay.get(day);
+      const rows = only
+        ? data.participants.map((p) => {
+            const post = dayPosts.find((x) => x.who === p.id);
+            return post ? HD.renderPost(p, post, day, colors[p.id], true) : "";
+          }).join("")
+        : HD.renderDay(data, colors, dayPosts, day, todayDay);
+      const row = document.createElement("div");
+      row.className = "day";
+      row.innerHTML = `
+        <div class="head">
+          <a class="n" href="day/${day}/">Day ${day}</a>
+          <div class="d">${dayDate(day, { weekday: "short", month: "short", day: "numeric" })}</div>
+          <button class="btn ghost small share" type="button">Share</button>
+        </div>
+        <div class="posts">${rows}</div>`;
+      feed.appendChild(row);
+      HD.mountPlayers(row);
+      HD.shareButton(row.querySelector(".share"), HD.dayUrl(day), `Hundred Days, day ${day}`);
+    }
+    HD.repaint();   // the track that plays now has a new row
+  }
+
+  // Shuffle all: every post in random order, one after the other, with no end.
+  // In the Bookmarks view the same button plays only the bookmarked posts.
   const shuffleBtn = document.getElementById("shuffle");
-  if (data.posts.length) {
-    shuffleBtn.hidden = false;
-    shuffleBtn.addEventListener("click", () => HD.shuffle());
+  const shuffleText = shuffleBtn.querySelector("span");
+  const marksBtn = document.getElementById("bookmarks");
+  const count = marksBtn.querySelector(".count");
+  let view = false;   // the Bookmarks view is on
+  function paintControls() {
+    const n = marked().length;
+    count.textContent = n;
+    count.hidden = !n;
+    marksBtn.hidden = !data.posts.length;
+    marksBtn.setAttribute("aria-pressed", view ? "true" : "false");
+    shuffleText.textContent = view ? "Shuffle bookmarks" : "Shuffle all";
+    shuffleBtn.hidden = view ? !n : !data.posts.length;
   }
-  if (!byDay.size) {
-    feed.innerHTML = todayDay < 1
-      ? `<div class="empty-state"><b>Nothing here yet.</b> The first posts land on ${dayDate(1, { weekday: "long", month: "long", day: "numeric" })}.</div>`
-      : `<div class="empty-state"><b>Nothing posted yet.</b> Day ${todayDay} is open.</div>`;
-  }
-  for (const day of [...byDay.keys()].sort((a, b) => b - a)) {
-    const row = document.createElement("div");
-    row.className = "day";
-    row.innerHTML = `
-      <div class="head">
-        <a class="n" href="day/${day}/">Day ${day}</a>
-        <div class="d">${dayDate(day, { weekday: "short", month: "short", day: "numeric" })}</div>
-        <button class="btn ghost small share" type="button">Share</button>
-      </div>
-      <div class="posts">${HD.renderDay(data, colors, byDay.get(day), day, todayDay)}</div>`;
-    feed.appendChild(row);
-    HD.mountPlayers(row);
-    HD.shareButton(row.querySelector(".share"), HD.dayUrl(day), `Hundred Days, day ${day}`);
-  }
+  shuffleBtn.addEventListener("click", () => (view ? HD.shuffle(marked()) : HD.shuffle()));
+  marksBtn.addEventListener("click", () => { view = !view; renderFeed(view); paintControls(); });
+  // a bookmark removed in the view keeps its row until the view changes: nothing moves under the finger
+  store.onChange(paintControls);
+
+  renderFeed(false);
+  paintControls();
 })();
 </script>
 </body>
