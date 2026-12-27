@@ -105,7 +105,7 @@ Run it locally:
 
 ```
 python3 -m unittest discover -s scripts -p "test_*.py"
-node --test site/streaks.test.js site/player.test.js worker/test.mjs
+node --test site/streaks.test.js site/bookmarks.test.js site/player.test.js worker/test.mjs
 python3 scripts/build.py && python3 -m http.server -d _site 8000
 ```
 

@@ -70,7 +70,7 @@ jobs:
           APT="sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20"
           $APT update && $APT install -y --no-install-recommends ffmpeg
       - name: Run tests
-        run: python3 -m unittest discover -s scripts -p "test_*.py" -v && node --test site/streaks.test.js site/player.test.js worker/test.mjs
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v && node --test site/streaks.test.js site/bookmarks.test.js site/player.test.js worker/test.mjs
       - name: Build site
         run: python3 scripts/build.py
       - uses: actions/upload-pages-artifact@v3
