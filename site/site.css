@@ -75,6 +75,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
 .btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn[aria-pressed="true"] svg { fill: currentColor; }
 .btn .count { color: var(--ink-2); font-weight: 500; }
+.btn.swap { display: inline-grid; }
+.btn.swap .face { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn.swap .face.off { visibility: hidden; }
 .lane { display: grid; grid-template-columns: 112px 1fr; gap: 16px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--rule); }
 .lane:last-of-type { border-bottom: 1px solid var(--rule); }
 .lane .who { display: flex; flex-direction: column; gap: 2px; }
@@ -198,7 +201,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
 .np-play .ic-pause, .np.playing .np-play .ic-play { display: none; }
 .np.playing .np-play .ic-pause { display: block; }
 .np-close { color: var(--ink-2); }
-.np-bm svg { width: 16px; height: 16px; }
+.np-bm svg { width: 16px; height: 16px; fill: none; }   /* after .np-btn svg, which fills: off = an outline */
 .np-what { flex: 1; min-width: 0; margin-left: 8px; }
 .np-title, .np-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-title { font-weight: 600; font-size: 14px; }

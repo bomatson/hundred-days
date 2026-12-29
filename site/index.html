@@ -37,9 +37,10 @@
   <section class="seq" aria-label="Progress">
     <h1 id="headline">Hundred Days</h1>
     <div class="listen">
-      <button class="btn big" id="shuffle" type="button" hidden>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h2.4a3.5 3.5 0 0 1 2.9 1.5l2.4 4a3.5 3.5 0 0 0 2.9 1.5h2.4M1.5 11.5h2.4a3.5 3.5 0 0 0 2.5-1M9.6 5.5a3.5 3.5 0 0 1 2.5-1h2.4M12.5 2.5l2 2-2 2M12.5 9.5l2 2-2 2"/></svg>
-        <span>Shuffle all</span>
+      <!-- two faces in one place: the button is as wide as the longer label, so the Bookmarks button next to it never moves -->
+      <button class="btn big swap" id="shuffle" type="button" hidden>
+        <span class="face"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h2.4a3.5 3.5 0 0 1 2.9 1.5l2.4 4a3.5 3.5 0 0 0 2.9 1.5h2.4M1.5 11.5h2.4a3.5 3.5 0 0 0 2.5-1M9.6 5.5a3.5 3.5 0 0 1 2.5-1h2.4M12.5 2.5l2 2-2 2M12.5 9.5l2 2-2 2"/></svg> Shuffle all</span>
+        <span class="face off"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h2.4a3.5 3.5 0 0 1 2.9 1.5l2.4 4a3.5 3.5 0 0 0 2.9 1.5h2.4M1.5 11.5h2.4a3.5 3.5 0 0 0 2.5-1M9.6 5.5a3.5 3.5 0 0 1 2.5-1h2.4M12.5 2.5l2 2-2 2M12.5 9.5l2 2-2 2"/></svg> Shuffle bookmarks</span>
       </button>
       <button class="btn ghost big" id="bookmarks" type="button" aria-pressed="false" hidden>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg>
@@ -171,7 +172,7 @@
   // Shuffle all: every post in random order, one after the other, with no end.
   // In the Bookmarks view the same button plays only the bookmarked posts.
   const shuffleBtn = document.getElementById("shuffle");
-  const shuffleText = shuffleBtn.querySelector("span");
+  const [faceAll, faceMarks] = shuffleBtn.querySelectorAll(".face");
   const marksBtn = document.getElementById("bookmarks");
   const count = marksBtn.querySelector(".count");
   let view = false;   // the Bookmarks view is on
@@ -181,8 +182,10 @@
     count.hidden = !n;
     marksBtn.hidden = !data.posts.length;
     marksBtn.setAttribute("aria-pressed", view ? "true" : "false");
-    shuffleText.textContent = view ? "Shuffle bookmarks" : "Shuffle all";
-    shuffleBtn.hidden = view ? !n : !data.posts.length;
+    faceAll.classList.toggle("off", view);
+    faceMarks.classList.toggle("off", !view);
+    shuffleBtn.hidden = !data.posts.length;
+    shuffleBtn.style.visibility = view && !n ? "hidden" : "";   // nothing to shuffle: out of sight, but it keeps its place
   }
   shuffleBtn.addEventListener("click", () => (view ? HD.shuffle(marked()) : HD.shuffle()));
   marksBtn.addEventListener("click", () => { view = !view; renderFeed(view); paintControls(); });

@@ -11,23 +11,50 @@
   // Storage that throws (private mode, blocked) is the same as none: the list lives
   // in memory for this page view.
   function makeStore(storage) {
-    let keys = [];
-    try {
-      const saved = JSON.parse(storage.getItem(STORAGE_KEY));
-      if (Array.isArray(saved)) keys = [...new Set(saved.filter((k) => typeof k === "string"))];
-    } catch (e) { /* nothing saved, bad data, or no storage: start empty */ }
+    let memory = false;   // the storage cannot be used: the list lives in memory only
     const listeners = [];
+
+    // the saved list, or null when the storage cannot be read
+    function read() {
+      let raw;
+      try { raw = storage.getItem(STORAGE_KEY); } catch (e) { memory = true; return null; }
+      try {
+        const saved = JSON.parse(raw);
+        return Array.isArray(saved) ? [...new Set(saved.filter((k) => typeof k === "string"))] : [];
+      } catch (e) { return []; }   // bad data: start empty
+    }
+
+    let keys = read() || [];
+
+    // take a new list and tell the listeners about each bookmark that changed
+    function adopt(next) {
+      const before = keys;
+      keys = next;
+      for (const k of new Set([...before, ...next])) {
+        const on = next.includes(k);
+        if (on !== before.includes(k)) listeners.forEach((fn) => fn(k, on));
+      }
+    }
 
     return {
       has: (k) => keys.includes(k),
       list: () => [...keys],   // oldest first
-      // set or remove one bookmark; returns the new state
+      // Set or remove one bookmark; returns the new state. The change goes on top of the
+      // list that is saved NOW, not the list this page read when it loaded: a second tab,
+      // or a page that the browser kept in its back/forward cache, must not erase the
+      // bookmarks that were made on other pages in the meantime.
       toggle(k) {
-        const on = !keys.includes(k);
-        keys = on ? [...keys, k] : keys.filter((x) => x !== k);
-        try { storage.setItem(STORAGE_KEY, JSON.stringify(keys)); } catch (e) { /* memory only */ }
-        listeners.forEach((fn) => fn(k, on));
+        const on = !keys.includes(k);   // the opposite of what this page shows
+        const base = (memory ? null : read()) || keys;
+        const next = on ? (base.includes(k) ? base : [...base, k]) : base.filter((x) => x !== k);
+        try { storage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (e) { memory = true; }
+        adopt(next);
         return on;
+      },
+      // read the saved list again (the page came back from the back/forward cache)
+      sync() {
+        const saved = memory ? null : read();
+        if (saved) adopt(saved);
       },
       onChange(fn) { listeners.push(fn); },
     };
@@ -40,6 +67,8 @@
       let storage = null;
       try { storage = root.localStorage; } catch (e) { /* blocked */ }
       shared = makeStore(storage || null);
+      // Back to a page that the browser kept as it was: its buttons can be out of date.
+      if (root.addEventListener) root.addEventListener("pageshow", (e) => { if (e.persisted) shared.sync(); });
     }
     return shared;
   }

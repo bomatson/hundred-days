@@ -55,3 +55,46 @@ test("list: a copy, so a caller cannot change the store through it", () => {
   s.list().push("6-drew");
   assert.deepStrictEqual(s.list(), ["5-drew"]);
 });
+
+// Two views of one list: a second tab, or a page that the browser brings back from its
+// back/forward cache after a bookmark was made on another page.
+test("two stores on one storage: a toggle in each keeps both bookmarks", () => {
+  const st = fake(), a = B.makeStore(st), b = B.makeStore(st);
+  a.toggle("68-bobby");
+  b.toggle("67-bobby");
+  assert.deepStrictEqual(JSON.parse(st.data["hd.bookmarks"]), ["68-bobby", "67-bobby"]);
+  assert.deepStrictEqual(b.list(), ["68-bobby", "67-bobby"]);
+});
+
+test("a store that is out of date: a tap gives the state that the listener asked for", () => {
+  const st = fake(), old = B.makeStore(st);
+  B.makeStore(st).toggle("68-bobby");            // set on another page; `old` still shows it off
+  assert.strictEqual(old.toggle("68-bobby"), true);
+  assert.deepStrictEqual(JSON.parse(st.data["hd.bookmarks"]), ["68-bobby"]);
+});
+
+test("a toggle in a store that is out of date tells listeners about the other changes too", () => {
+  const st = fake(), old = B.makeStore(st), seen = [];
+  old.onChange((k, on) => seen.push([k, on]));
+  B.makeStore(st).toggle("68-bobby");
+  old.toggle("67-bobby");
+  assert.deepStrictEqual(seen.sort(), [["67-bobby", true], ["68-bobby", true]]);
+});
+
+test("sync: reads the storage again and tells listeners what changed", () => {
+  const st = fake({ "hd.bookmarks": '["1-drew"]' }), s = B.makeStore(st), seen = [];
+  s.onChange((k, on) => seen.push([k, on]));
+  st.data["hd.bookmarks"] = '["68-bobby"]';
+  s.sync();
+  assert.deepStrictEqual(s.list(), ["68-bobby"]);
+  assert.deepStrictEqual(seen.sort(), [["1-drew", false], ["68-bobby", true]]);
+});
+
+test("storage that reads but cannot write: the list stays in memory across toggles", () => {
+  const st = { getItem: () => null, setItem() { throw new Error("quota"); } };
+  const s = B.makeStore(st);
+  s.toggle("1-bobby"); s.toggle("2-bobby");
+  assert.deepStrictEqual(s.list(), ["1-bobby", "2-bobby"]);
+  s.sync();
+  assert.deepStrictEqual(s.list(), ["1-bobby", "2-bobby"]);
+});
