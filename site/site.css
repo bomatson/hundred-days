@@ -71,7 +71,13 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
   font-weight: 800; font-variation-settings: "opsz" 96; max-width: 11ch;
 }
 .seq h1 small, .detail h1 small { display: block; font-size: 0.38em; font-weight: 500; letter-spacing: -0.01em; color: var(--ink-2); margin-top: 14px; max-width: 32ch; line-height: 1.2; }
-.seq .listen { margin: 0 0 28px; min-height: 48px; }
+.seq .listen { margin: 0 0 28px; min-height: 48px; display: flex; flex-wrap: wrap; gap: 12px; }
+.btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.btn[aria-pressed="true"] svg { fill: currentColor; }
+.btn .count { color: var(--ink-2); font-weight: 500; }
+.btn.swap { display: inline-grid; }
+.btn.swap .face { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn.swap .face.off { visibility: hidden; }
 .lane { display: grid; grid-template-columns: 112px 1fr; gap: 16px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--rule); }
 .lane:last-of-type { border-bottom: 1px solid var(--rule); }
 .lane .who { display: flex; flex-direction: column; gap: 2px; }
@@ -134,6 +140,15 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
 .post .meta .dl { color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; }
 .post .meta .dl svg { width: 14px; height: 14px; fill: currentColor; }
 .post .meta .dl:hover { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.post .meta .bm {
+  position: relative; flex: none; width: 20px; height: 20px; border: 0; padding: 0; border-radius: 5px; background: transparent;
+  color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.post .meta .bm svg, .np-bm svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.post .meta .bm:hover { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.post .meta .bm[aria-pressed="true"], .np-bm[aria-pressed="true"] { color: var(--c); }
+.post .meta .bm[aria-pressed="true"] svg, .np-bm[aria-pressed="true"] svg { fill: currentColor; }
+@media (pointer: coarse) { .post .meta .bm::after { content: ""; position: absolute; inset: -6px -6px -4px; } }   /* a 32 px tap area, same layout */
 .wave { position: relative; height: 44px; cursor: pointer; border-radius: 4px; overflow: hidden; }
 .wave canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .wave .prog { clip-path: inset(0 100% 0 0); pointer-events: none; }
@@ -186,6 +201,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 96px; }
 .np-play .ic-pause, .np.playing .np-play .ic-play { display: none; }
 .np.playing .np-play .ic-pause { display: block; }
 .np-close { color: var(--ink-2); }
+.np-bm svg { width: 16px; height: 16px; fill: none; }   /* after .np-btn svg, which fills: off = an outline */
 .np-what { flex: 1; min-width: 0; margin-left: 8px; }
 .np-title, .np-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-title { font-weight: 600; font-size: 14px; }

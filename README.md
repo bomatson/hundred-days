@@ -25,6 +25,14 @@ On the home page, tap **Shuffle all**. The site picks a random post and plays it
 
 It keeps playing with the phone locked, and the lock screen, the car display, and the steering-wheel or headset buttons can skip tracks. Keep the page open: the shuffle stops if you leave the home page or close the tab. Each track loads from the network when it starts.
 
+## Bookmarks
+
+Each post has a bookmark button next to its download button. Tap it to keep the post; tap it again to let it go. The shuffle bar has the same button for the track that plays.
+
+On the home page, tap **Bookmarks** to see only the posts you bookmarked. In that view the shuffle button reads **Shuffle bookmarks** and plays only those posts. Tap **Bookmarks** again to see all posts.
+
+The list stays in the browser of that device. Nobody else sees it, and a bookmark made on the phone does not show on the Mac. If you clear the browser's site data, the list goes with it.
+
 ## How to post from your phone (Jason and Drew)
 
 Open **https://bomatson.github.io/hundred-days/upload/** on your phone. Add it to your home screen if you like.
@@ -105,7 +113,7 @@ Run it locally:
 
 ```
 python3 -m unittest discover -s scripts -p "test_*.py"
-node --test site/streaks.test.js site/player.test.js worker/test.mjs
+node --test site/streaks.test.js site/bookmarks.test.js site/player.test.js worker/test.mjs
 python3 scripts/build.py && python3 -m http.server -d _site 8000
 ```
 
