@@ -1,0 +1,1 @@
+dust. 94 bpm. the loop came with the drum pad. the beat was played soft, with sticks: kick on one and the and of two, something on two and four. it got moved onto the grid and given hats. it starts and ends on the same two pads.
