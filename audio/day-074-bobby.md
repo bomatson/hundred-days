@@ -1,0 +1,1 @@
+hover. 126 bpm, g mixolydian. three chords float over one low note that never moves. the drums came from my pad take: a steady beat for the verse, a busy one for the chorus. the hook is two notes and a long high g. before the last chorus it walks down a staircase.
