@@ -1,0 +1,1 @@
+brasa. 166 bpm, e, the spanish scale. six beats a bar. the bass goes root, fifth, octave, then the same a step down. a piano plays the hook and lands on e every bar. the band stops four times. in each stop i play the fill with sticks on rubber pads. piano samples: salamander grand by alexander holm (cc by 3.0).
